@@ -63,8 +63,13 @@ public class MovimientoMano : MonoBehaviour
         var punta = espacio.TransformPoint((pulgar.position + indice.position) / 2);
         var normalPalma = espacio.TransformDirection(palma.rotation * Vector3.down);
         float separacion = Vector3.Distance(pulgar.position, indice.position);
-        bool ahora = separacion < (pellizco ? 0.035f : 0.015f);
+        bool ahora = separacion < (pellizco ? 0.045f : 0.03f) ||
+                     (interactor != null && interactor.selectInput.ReadIsPerformed());
+        Procesar(ahora, punta, normalPalma);
+    }
 
+    public void Procesar(bool ahora, Vector3 punta, Vector3 normalPalma)
+    {
         if (ahora && !pellizco)
         {
             inicio = Time.time;

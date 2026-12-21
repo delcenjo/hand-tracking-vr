@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Attachment;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -50,6 +51,7 @@ public class Bolas : MonoBehaviour
         var rb = bola.AddComponent<Rigidbody>();
         rb.mass = 0.2f;
         rb.angularDamping = 1.5f;
+        rb.maxLinearVelocity = 12f;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
@@ -81,10 +83,15 @@ public class Bolas : MonoBehaviour
 
     Vector3 SitioLibre()
     {
-        var pos = salida.position;
-        for (int i = 0; i < 8 && Physics.CheckSphere(pos, tam * 0.6f, ~0, QueryTriggerInteraction.Ignore); i++)
-            pos += Vector3.up * tam * 1.2f;
-        return pos;
+        foreach (float z in new[] { 0f, -1.3f, 1.3f })
+        for (int i = 0; i < 9; i++)
+        {
+            float x = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 1.3f;
+            var pos = salida.position + (salida.right * x + salida.forward * z) * tam;
+            if (!bolas.Any(b => b != null && Vector2.Distance(new Vector2(b.transform.position.x, b.transform.position.z), new Vector2(pos.x, pos.z)) < tam * 1.2f))
+                return pos;
+        }
+        return salida.position + Vector3.up * tam * 2;
     }
 
     void Recoger()

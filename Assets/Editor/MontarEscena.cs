@@ -47,6 +47,7 @@ public static class MontarEscena
         foreach (var raiz in escena.GetRootGameObjects())
             if (raiz.GetComponent<Camera>() != null) Object.DestroyImmediate(raiz);
 
+        var pueblo = escena.GetRootGameObjects().ToList();
         var fuera = new[] { "Environment", "Tutorial Player", "Table", "TableHandle" };
         var demo = EditorSceneManager.OpenScene(escenaManos, OpenSceneMode.Additive);
         var traidos = new List<GameObject>();
@@ -70,14 +71,13 @@ public static class MontarEscena
         origen.transform.SetPositionAndRotation(centro + giro * new Vector3(0, 0, -0.55f), giro);
         var cabeza = origen.GetComponentInChildren<Camera>(true).transform;
 
-        var capaTeleport = InteractionLayerMask.GetMask("Teleport");
-        var pisables = new[] { "Ground", "Floor", "Stairs", "Ramp" };
-        foreach (var col in Object.FindObjectsByType<MeshCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var raiz in pueblo)
         {
-            if (!pisables.Any(p => col.name.Contains(p))) continue;
-            var area = col.GetComponent<TeleportationArea>();
-            if (area == null) area = col.gameObject.AddComponent<TeleportationArea>();
-            area.interactionLayers = capaTeleport;
+            if (raiz == null || raiz.name.Contains("Sky") || !raiz.GetComponentsInChildren<Collider>(true).Any(c => !c.isTrigger)) continue;
+            var area = raiz.AddComponent<TeleportationArea>();
+            area.interactionLayers = InteractionLayerMask.GetMask("Teleport");
+            area.filterSelectionByHitNormal = true;
+            area.upNormalToleranceDegrees = 35f;
         }
 
         foreach (var g in origen.GetComponentsInChildren<GravityProvider>(true))
@@ -98,7 +98,7 @@ public static class MontarEscena
         CrearMesa(juego.transform, centro, giro);
         var salida = new GameObject("Salida bolas").transform;
         salida.SetParent(juego.transform);
-        salida.position = centro + giro * new Vector3(0, 0.95f, 0.05f);
+        salida.SetPositionAndRotation(centro + giro * new Vector3(0, 0.95f, 0.05f), giro);
         var bolas = juego.AddComponent<Bolas>();
         bolas.salida = salida;
         bolas.material = mat;
